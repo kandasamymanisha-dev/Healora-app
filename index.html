@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HEALORA – AI Wound Intelligence</title>
+<meta name="claude:search" content="HEALORA is a 10-slide wound assessment deck for clinics. It registers patients with IDs such as HL-0001, captures wound photos with a live camera, records measurements and calculates wound area, tracks healing between assessments, and produces a report. Dark glassmorphism design with light mode.">
+<style>
+:root{--bg:#06141f;--bg2:#0b2233;--glass:rgba(255,255,255,.06);--gb:rgba(190,230,240,.16);--text:#eaf6fa;--muted:#8fb3c2;--teal:#14b8a6;--cyan:#22d3ee;--silver:#c9d6de;--danger:#f87171;--ok:#34d399;--shadow:0 20px 50px rgba(0,0,0,.35)}
+[data-theme="light"]{--bg:#eef6f9;--bg2:#dcecf2;--glass:rgba(255,255,255,.75);--gb:rgba(11,34,51,.12);--text:#0b2233;--muted:#4a6b7a;--teal:#0f9d8c;--cyan:#0891b2;--silver:#4a5d68;--danger:#dc2626;--ok:#059669;--shadow:0 20px 50px rgba(11,34,51,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,var(--bg2),var(--bg));color:var(--text);min-height:100vh;line-height:1.5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 5%;background:var(--glass);border-bottom:1px solid var(--gb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--cyan));display:grid;place-items:center;color:#031018;font-weight:800;box-shadow:0 0 18px rgba(34,211,238,.45)}
+.brand b{letter-spacing:.12em;display:block}.brand small{color:var(--muted);font-size:.66rem;letter-spacing:.18em}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--gb);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.tools select{width:auto;max-width:260px}
+.btn{background:linear-gradient(135deg,var(--teal),var(--cyan));color:#031018;border:0;border-radius:12px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:.92rem}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--gb)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:7px 12px;font-size:.82rem}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 5% 40px}
+.progress{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.dot{flex:1;min-width:24px;height:6px;border-radius:99px;background:var(--gb);cursor:pointer;border:0}
+.dot.on{background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.dot.done{background:rgba(34,211,238,.4)}
+.slide{display:none;background:var(--glass);border:1px solid var(--gb);border-radius:20px;padding:26px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:rise .45s ease}
+.slide.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{color:var(--cyan);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+h2{font-size:1.6rem;margin:4px 0 6px}
+.lead{color:var(--muted);margin-bottom:18px}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.checks label{flex-direction:row;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--gb);padding:7px 12px;border-radius:999px;color:var(--text);cursor:pointer}
+.checks input{width:auto}
+.regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.region{background:var(--bg);border:1px solid var(--gb);color:var(--text);border-radius:14px;padding:16px 10px;cursor:pointer;font-weight:600}
+.region.on{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.35);color:var(--cyan)}
+.msg{margin:12px 0;padding:11px 14px;border-radius:12px;font-size:.9rem;display:none}
+.msg.show{display:block}
+.msg.err{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.4)}
+.msg.ok{background:rgba(52,211,153,.12);color:var(--ok);border:1px solid rgba(52,211,153,.4)}
+.msg.info{background:var(--bg);color:var(--muted);border:1px solid var(--gb)}
+.cam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-width:640px;margin:0 auto}
+.cam video,.cam img,.cam canvas{width:100%;height:100%;object-fit:cover;display:block}
+.cam .idle{position:absolute;inset:0;display:grid;place-items:center;color:#8fb3c2;text-align:center;padding:20px}
+.cam .frame{position:absolute;inset:12%;border:2px dashed rgba(34,211,238,.7);border-radius:14px;pointer-events:none}
+.camctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.thumbs img{width:110px;height:82px;object-fit:cover;border-radius:10px;border:1px solid var(--gb)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.stat div{background:var(--bg);border:1px solid var(--gb);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:1.5rem;color:var(--cyan)}
+.stat span{color:var(--muted);font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--gb)}
+th{color:var(--muted);font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--gb)}
+.nav .right{display:flex;gap:10px}
+.report{background:#fff;color:#0b2233;border-radius:12px;padding:24px;margin-top:10px}
+.report h3{color:#0b7a8a}
+.report small{color:#4a6b7a}
+.hidden{display:none!important}
+@media print{header,.progress,.nav,.tools,.noprint{display:none!important}body{background:#fff}.slide{display:block!important;box-shadow:none;border:0;background:#fff;color:#000}.wrap{padding:0}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06141f">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">H</span><span><b>HEALORA</b><small>AI WOUND INTELLIGENCE · Monitor. Analyze. Track. Heal.</small></span></div>
+  <div class="tools">
+    <select id="patientSelect" aria-label="Choose patient"></select>
+    <button class="btn ghost small" id="themeBtn" type="button">Theme</button>
+    <button class="btn ghost small" id="backupToggle" type="button">Backup</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="msg info show noprint" id="pidBanner">Start a new registration, or choose an existing patient above.</div>
+  <div class="progress" id="progress"></div>
+
+  <!-- Slide 1 -->
+  <div class="slide" data-i="0">
+    <div class="kicker">Slide 1 · Registration</div>
+    <h2 id="s0Title">Patient registration</h2>
+    <p class="lead">Fields marked * are required. The record is saved before you move to the next slide.</p>
+    <div id="s0Form">
+      <div class="row">
+        <label>Full name *<input id="r_name" maxlength="120"></label>
+        <label>Age *<input id="r_age" type="number" min="0" max="120"></label>
+        <label>Gender<select id="r_gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
+        <label>Phone number *<input id="r_phone" type="tel" maxlength="20"></label>
+        <label>Address<input id="r_address" maxlength="250"></label>
+        <label>Emergency contact<input id="r_emergency" maxlength="120"></label>
+      </div>
+      <div class="nav"><span></span><button class="btn" id="saveReg" type="button">Save registration</button></div>
+    </div>
+    <div id="s0Success" class="hidden" style="text-align:center;padding:20px 0">
+      <div class="kicker">Registration success</div>
+      <h2>Welcome to HEALORA</h2>
+      <p class="lead">Your patient record is ready.</p>
+      <div style="font-size:2.4rem;font-weight:800;color:var(--cyan);letter-spacing:.1em" id="s0Pid">HL-0001</div>
+    </div>
+    <div class="msg" id="s0Msg"></div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide" data-i="1">
+    <div class="kicker">Slide 2</div><h2>Patient profile</h2>
+    <div id="s1Body"></div>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="slide" data-i="2">
+    <div class="kicker">Slide 3</div><h2>Medical history</h2>
+    <p class="lead">Select every condition that applies. Changes update this patient's history.</p>
+    <div class="checks" id="condChecks">
+      <label><input type="checkbox" value="Diabetes"> Diabetes</label>
+      <label><input type="checkbox" value="Hypertension"> Hypertension</label>
+      <label><input type="checkbox" value="Cardiovascular disease"> Cardiovascular disease</label>
+      <label><input type="checkbox" value="Peripheral vascular disease"> Peripheral vascular disease</label>
+      <label><input type="checkbox" value="Kidney disease"> Kidney disease</label>
+      <label><input type="checkbox" value="Anaemia"> Anaemia</label>
+      <label><input type="checkbox" value="Neurological disorder"> Neurological disorder</label>
+    </div>
+    <div class="row">
+      <label>Other diseases<input id="h_other" maxlength="200"></label>
+      <label>Current medications<input id="h_meds" maxlength="250"></label>
+      <label>Allergies<input id="h_allergy" maxlength="250"></label>
+      <label>Previous surgeries<input id="h_surg" maxlength="250"></label>
+    </div>
+    <label style="margin-top:14px">Medical notes<textarea id="h_notes" maxlength="1000"></textarea></label>
+    <div class="nav"><span></span><button class="btn" data-save="history" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="history"></div>
+  </div>
+
+  <!-- Slide 4 -->
+  <div class="slide" data-i="3">
+    <div class="kicker">Slide 4</div><h2>Wound location</h2>
+    <p class="lead">Choose the body region where the wound is.</p>
+    <div class="regions" id="regions"></div>
+    <div class="row">
+      <label>Wound type<input id="w_type" maxlength="100" placeholder="e.g. pressure, diabetic, surgical"></label>
+      <label>Wound duration<input id="w_duration" maxlength="100" placeholder="e.g. 3 weeks"></label>
+    </div>
+    <div class="nav"><span></span><button class="btn" data-save="location" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="location"></div>
+  </div>
+
+  <!-- Slide 5: camera -->
+  <div class="slide" data-i="4">
+    <div class="kicker">Slide 5</div><h2>Camera capture</h2>
+    <p class="lead">Use the live camera to photograph the wound, or upload images from the gallery. Photos are kept with the next assessment.</p>
+    <div class="cam" id="camBox">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="still" class="hidden" alt="Captured wound photo">
+      <div class="idle" id="camIdle">Camera is off. Tap “Start camera” to begin.</div>
+      <div class="frame hidden" id="frame"></div>
+    </div>
+    <canvas id="canvas" class="hidden"></canvas>
+    <div class="camctl" id="liveCtl">
+      <button class="btn" id="camStart" type="button">Start camera</button>
+      <button class="btn ghost" id="camSwitch" type="button" disabled>Switch camera</button>
+      <select id="camDevice" disabled style="width:auto;max-width:220px"></select>
+      <button class="btn" id="camCapture" type="button" disabled>Capture photo</button>
+      <button class="btn ghost" id="camStop" type="button" disabled>Stop camera</button>
+      <label class="btn ghost small" style="cursor:pointer">Upload from gallery<input type="file" id="gallery" accept="image/*" multiple hidden></label>
+    </div>
+    <div class="camctl hidden" id="reviewCtl">
+      <button class="btn" id="keepPhoto" type="button">Keep photo</button>
+      <button class="btn ghost" id="retakePhoto" type="button">Retake</button>
+    </div>
+    <div class="msg" id="camMsg"></div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="nav"><span></span><button class="btn" data-save="camera" type="button">Continue to measurements</button></div>
+  </div>
+
+  <!-- Slide 6 -->
+  <div class="slide" data-i="5">
+    <div class="kicker">Slide 6</div><h2>AI photo analysis</h2>
+    <p class="lead">The AI measures the wound from the photos. Staff do not type measurements. Put a credit card next to the wound in the photo for a size estimate.</p>
+    <div class="msg info show">Depth cannot be estimated from a photo. A clinician must measure depth.</div>
+    <div class="camctl" style="justify-content:flex-start">
+      <button class="btn" id="analyzeBtn" type="button">Analyze photos</button>
+      <select id="refSel" style="width:auto;max-width:260px"><option value="card">Reference: credit card in photo</option><option value="none">No reference object</option></select>
+    </div>
+    <div id="aiResult" style="margin-top:14px"></div>
+    <div class="nav"><span></span><button class="btn" data-save="assessment" type="button">Save assessment</button></div>
+    <div class="msg" data-msg="assessment"></div>
+  </div>
+
+  <!-- Slide 7 -->
+  <div class="slide" data-i="6">
+    <div class="kicker">Slide 7</div><h2>AI assessment</h2>
+    <div class="msg info show">AI findings from slide 6 are saved with each assessment. Add your own clinical impression below. Nothing here is a confirmed diagnosis.</div>
+    <label>Clinician's manual assessment<textarea id="ai_manual" maxlength="1000" placeholder="Tissue type, warning signs, your impression"></textarea></label>
+    <div class="nav"><span></span><button class="btn" data-save="ai" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="ai"></div>
+  </div>
+
+  <!-- Slide 8 -->
+  <div class="slide" data-i="7">
+    <div class="kicker">Slide 8</div><h2>Healing tracker</h2>
+    <div id="s7Body"></div>
+  </div>
+
+  <!-- Slide 9 -->
+  <div class="slide" data-i="8">
+    <div class="kicker">Slide 9</div><h2>Doctor review</h2>
+    <div class="msg info show">Doctor login and sharing are not part of this version. Notes entered here are saved to the patient record for a clinician to read.</div>
+    <label>Doctor notes and recommendations<textarea id="doc_notes" maxlength="1000"></textarea></label>
+    <div class="nav"><span></span><button class="btn" data-save="doctor" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="doctor"></div>
+  </div>
+
+  <!-- Slide 10 -->
+  <div class="slide" data-i="9">
+    <div class="kicker">Slide 10</div><h2>Printable report</h2>
+    <div id="s9Body"></div>
+    <p class="lead noprint" style="margin-top:14px">To save as PDF, use your browser's Print option and choose “Save as PDF”.</p>
+    <div class="nav noprint"><span></span><button class="btn ghost" type="button" onclick="window.print()">Open print dialog</button></div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav noprint" id="deckNav">
+    <button class="btn ghost" id="prevBtn" type="button">Previous</button>
+    <div class="right">
+      <button class="btn ghost" id="skipBtn" type="button">Skip</button>
+      <button class="btn" id="nextBtn" type="button">Next</button>
+      <button class="btn danger" id="finishBtn" type="button">Finish</button>
+    </div>
+  </div>
+
+  <!-- Backup panel -->
+  <div class="slide noprint" id="backupPanel" style="margin-top:20px">
+    <div class="kicker">Backup</div>
+    <p class="lead">Export copies every record as JSON text. Import adds only records not already present.</p>
+    <div class="camctl" style="justify-content:flex-start">
+      <button class="btn" id="exportBtn" type="button">Create backup text</button>
+      <label class="btn ghost" style="cursor:pointer">Import backup<input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+    <textarea id="backupOut" readonly class="hidden" style="margin-top:12px;min-height:140px;font-family:monospace;font-size:.78rem"></textarea>
+    <div class="msg" id="backupMsg"></div>
+  </div>
+</div>
+
+<script>
+const KEY = "healora.records.v1";
+const SLIDES = ["Registration","Patient profile","Medical history","Wound location","Camera capture","Wound measurements","AI assessment","Healing tracker","Doctor review","Printable report"];
+const REGIONS = ["Head","Chest","Abdomen","Back","Arms","Hands","Thighs","Legs","Feet"];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let db = load();
+let cur = null;          // current patient dbId
+let slide = 0;
+let draft = { region: "", photos: [], analysis: null };
+let stream = null, facing = "environment", deviceId = "", pendingShot = null;
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); return d && Array.isArray(d.patients) ? d : { patients: [] }; }
+  catch (e) { return { patients: [] }; }
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { return false; }
+}
+function patient() { return db.patients.find(p => p.dbId === cur) || null; }
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function area(l, w) { const a = parseFloat(l), b = parseFloat(w); return Number.isFinite(a) && Number.isFinite(b) ? a * b : null; }
+function fmt(iso) { return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
+function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function nextId() {
+  let max = 0; db.patients.forEach(p => { const n = parseInt(String(p.id).slice(3), 10); if (n > max) max = n; });
+  return "HL-" + String(max + 1).padStart(4, "0");
+}
+function msg(el, text, type) { el.textContent = text; el.className = "msg show " + type; }
+function clearMsg(el) { el.textContent = ""; el.className = "msg"; }
+
+/* ---------- Theme & patient selector ---------- */
+if (localStorage.getItem("healora.theme")) document.documentElement.dataset.theme = localStorage.getItem("healora.theme");
+$("#themeBtn").onclick = () => {
+  const n = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = n; localStorage.setItem("healora.theme", n);
+};
+function renderSelect() {
+  const sel = $("#patientSelect");
+  sel.innerHTML = `<option value="">New patient</option>` + [...db.patients].reverse().map(p =>
+    `<option value="${esc(p.dbId)}">${esc(p.id)} · ${esc(p.name)}</option>`).join("");
+  sel.value = cur || "";
+}
+$("#patientSelect").onchange = e => {
+  cur = e.target.value || null;
+  draft = { region: "", photos: [], analysis: null };
+  fillRegistration(null);
+  goTo(cur ? 1 : 0);
+};
+$("#backupToggle").onclick = () => $("#backupPanel").scrollIntoView({ behavior: "smooth" });
+
+/* ---------- Progress & navigation ---------- */
+function buildProgress() {
+  $("#progress").innerHTML = SLIDES.map((t, i) =>
+    `<button class="dot ${i === slide ? "on" : i < slide ? "done" : ""}" title="${i + 1}. ${t}" aria-label="${t}" data-go="${i}"></button>`).join("");
+  $$("[data-go]").forEach(b => b.onclick = () => goTo(+b.dataset.go));
+}
+function goTo(n) {
+  if (n < 0) n = 0; if (n > 9) n = 9;
+  if (slide === 4 && n !== 4) stopCamera();
+  slide = n;
+  $$(".slide[data-i]").forEach(s => s.classList.toggle("show", +s.dataset.i === n));
+  $("#prevBtn").disabled = n === 0;
+  $("#nextBtn").textContent = n === 9 ? "Done" : "Next";
+  $("#nextBtn").disabled = n === 9;
+  buildProgress();
+  renderSlide(n);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#prevBtn").onclick = () => goTo(slide - 1);
+$("#nextBtn").onclick = () => goTo(slide + 1);
+$("#skipBtn").onclick = () => goTo(slide + 1);
+$("#finishBtn").onclick = () => {
+  stopCamera();
+  cur = cur; goTo(9);
+  msg($("#pidBanner"), "Session finished. All records are saved in this browser. Export a backup to keep a copy.", "ok");
+};
+
+/* ---------- Slide 1: registration ---------- */
+function fillRegistration(p) {
+  $("#r_name").value = p?.name || ""; $("#r_age").value = p?.age ?? "";
+  $("#r_gender").value = p?.gender || ""; $("#r_phone").value = p?.phone || "";
+  $("#r_address").value = p?.address || ""; $("#r_emergency").value = p?.emergency || "";
+  $("#s0Form").classList.toggle("hidden", !!p);
+  $("#s0Success").classList.toggle("hidden", !p);
+  $("#s0Title").textContent = p ? "Registered patient" : "Patient registration";
+  if (p) $("#s0Pid").textContent = p.id;
+}
+$("#saveReg").onclick = () => {
+  const name = $("#r_name").value.trim(), age = $("#r_age").value.trim(), phone = $("#r_phone").value.trim();
+  const m = $("#s0Msg");
+  if (!name || !age || !phone) return msg(m, "Please complete full name, age and phone number.", "err");
+  const a = Number(age);
+  if (!Number.isInteger(a) || a < 0 || a > 120) return msg(m, "Age must be a whole number from 0 to 120.", "err");
+  const dup = db.patients.find(p => p.name.toLowerCase() === name.toLowerCase() && p.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
+  if (dup) return msg(m, `This patient already exists as ${dup.id}. No duplicate was created.`, "err");
+  const rec = {
+    dbId: uid(), id: nextId(), name, age: a, gender: $("#r_gender").value, phone,
+    address: $("#r_address").value.trim(), emergency: $("#r_emergency").value.trim(),
+    registeredAt: new Date().toISOString(),
+    conditions: [], otherDiseases: "", medications: "", allergies: "", surgeries: "", medNotes: "",
+    woundLocation: "", woundType: "", duration: "", assessments: [], doctorNotes: ""
+  };
+  db.patients.push(rec);
+  if (!persist()) { db.patients.pop(); return msg(m, "Storage is full. Export a backup and remove old photos before adding patients.", "err"); }
+  cur = rec.dbId;
+  clearMsg(m);
+  renderSelect(); fillRegistration(rec);
+  msg($("#pidBanner"), rec.id === "HL-0001" ? "Welcome to HEALORA. Your first patient record is ready." : `Patient ${rec.id} registered.`, "ok");
+  renderSlide(0);
+};
+
+/* ---------- Slides 2–9 renderers ---------- */
+function renderSlide(n) {
+  const p = patient();
+  if (n === 0) { fillRegistration(p); return; }
+  if (!p && n >= 1 && n <= 8 && n !== 4) {
+    if (n === 1) $("#s1Body").innerHTML = needReg();
+    return;
+  }
+  if (n === 1) renderProfile(p);
+  if (n === 2) renderHistory(p);
+  if (n === 3) renderLocation(p);
+  if (n === 4) renderCameraIntro();
+  if (n === 5) renderMeasure(p);
+  if (n === 6) $("#ai_manual").value = (p?.assessments.slice(-1)[0]?.aiManual) || "";
+  if (n === 7) renderTracker(p);
+  if (n === 8) $("#doc_notes").value = p?.doctorNotes || "";
+  if (n === 9) renderReport(p);
+}
+function needReg() { return `<p class="lead">No patient selected. Register a patient on slide 1, or choose one from the list above.</p>`; }
+
+function renderProfile(p) {
+  if (!p) return $("#s1Body").innerHTML = needReg();
+  const last = p.assessments.slice(-1)[0];
+  $("#s1Body").innerHTML = `
+    <div class="stat">
+      <div><span>Patient ID</span><b>${esc(p.id)}</b></div>
+      <div><span>Registered</span><b style="font-size:1rem">${esc(fmt(p.registeredAt))}</b></div>
+      <div><span>Assessments</span><b>${p.assessments.length}</b></div>
+      <div><span>Last wound area</span><b>${last && last.area != null ? last.area.toFixed(2) + " cm²" : "—"}</b></div>
+    </div>
+    <table><tbody>
+      <tr><th>Name</th><td>${esc(p.name)}</td><th>Age</th><td>${esc(p.age)}</td></tr>
+      <tr><th>Gender</th><td>${esc(p.gender || "—")}</td><th>Phone</th><td>${esc(p.phone)}</td></tr>
+      <tr><th>Address</th><td>${esc(p.address || "—")}</td><th>Emergency</th><td>${esc(p.emergency || "—")}</td></tr>
+      <tr><th>Conditions</th><td colspan="3">${esc(p.conditions.join(", ") || "None recorded")}</td></tr>
+    </tbody></table>`;
+}
+
+function renderHistory(p) {
+  if (!p) return;
+  $$("#condChecks input").forEach(c => c.checked = p.conditions.includes(c.value));
+  $("#h_other").value = p.otherDiseases; $("#h_meds").value = p.medications;
+  $("#h_allergy").value = p.allergies; $("#h_surg").value = p.surgeries; $("#h_notes").value = p.medNotes;
+}
+
+function renderLocation(p) {
+  draft.region = p?.woundLocation || draft.region;
+  $("#regions").innerHTML = REGIONS.map(r =>
+    `<button type="button" class="region ${draft.region === r ? "on" : ""}" data-r="${r}">${r}</button>`).join("");
+  $$("[data-r]").forEach(b => b.onclick = () => { draft.region = b.dataset.r; renderLocation(patient()); });
+  $("#w_type").value = p?.woundType || ""; $("#w_duration").value = p?.duration || "";
+}
+
+function renderCameraIntro() {
+  draft.analysis = null;
+  $("#thumbs").innerHTML = draft.photos.map(ph => `<img src="${ph.data}" alt="Wound photo">`).join("");
+}
+
+function aiArea(a) {
+  return a && a.length_cm != null && a.width_cm != null ? +(a.length_cm * a.width_cm).toFixed(2) : null;
+}
+function resultHtml(a) {
+  const v = (x, unit) => x == null ? "Not estimated" : esc(x) + (unit || "");
+  const area = aiArea(a);
+  return `<table>
+    <tr><th>Wound detected</th><td>${a.wound_detected ? "Yes" : "No"}</td></tr>
+    <tr><th>Image quality</th><td>${esc(a.image_quality || "—")}</td></tr>
+    <tr><th>Length</th><td>${v(a.length_cm, " cm")}</td></tr>
+    <tr><th>Width</th><td>${v(a.width_cm, " cm")}</td></tr>
+    <tr><th>Area</th><td>${area == null ? "Not estimated (no reference object)" : area.toFixed(2) + " cm²"}</td></tr>
+    <tr><th>Depth</th><td>Not estimated from photo. Clinician measurement needed.</td></tr>
+    <tr><th>Tissue appearance</th><td>${esc(a.tissue_category || "—")}</td></tr>
+    <tr><th>Measurement confidence</th><td>${esc(a.measurement_confidence || "—")}</td></tr>
+    <tr><th>Warning signs</th><td>${esc((a.warning_signs || []).join(", ") || "None identified")}</td></tr>
+    <tr><th>Observations</th><td>${esc(a.observations || "—")}</td></tr>
+    <tr><th>Limitations</th><td>${esc(a.limitations || "—")}</td></tr>
+  </table>
+  <p class="lead" style="margin-top:10px">AI output is decision support only. A qualified doctor must review it before it is relied on.</p>`;
+}
+function renderMeasure() {
+  $("#aiResult").innerHTML = draft.analysis
+    ? resultHtml(draft.analysis)
+    : `<p class="lead">No analysis yet. Capture or upload photos on slide 5, then press “Analyze photos”.</p>`;
+}
+$("#analyzeBtn").onclick = runAnalysis;
+async function runAnalysis() {
+  const m = $('[data-msg="assessment"]');
+  const p = patient();
+  if (!p) return msg(m, "Save the registration on slide 1 first.", "err");
+  if (!draft.photos.length) return msg(m, "Capture or upload photos on slide 5 first.", "err");
+  const btn = $("#analyzeBtn");
+  btn.disabled = true;
+  msg(m, "Analyzing photos…", "info");
+  try {
+    const last = p.assessments.slice(-1)[0];
+    const res = await fetch("/.netlify/functions/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        images: draft.photos.map(x => x.data),
+        reference: $("#refSel").value,
+        region: p.woundLocation,
+        previousArea: last ? last.area : null
+      })
+    });
+    const data = await res.json().catch(() => ({ error: "Invalid server response" }));
+    if (!res.ok) throw new Error(data.error || "Analysis failed");
+    draft.analysis = data;
+    clearMsg(m);
+    renderMeasure();
+  } catch (err) {
+    draft.analysis = null;
+    renderMeasure();
+    msg(m, "AI analysis is not available: " + err.message + ". Deploy HEALORA on Netlify with ANTHROPIC_API_KEY set, then try again.", "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Saving slides ---------- *//* ---------- Saving slides ---------- */
+function requirePatient(key) {
+  const p = patient();
+  if (!p) { msg($(`[data-msg="${key}"]`), "Save the registration on slide 1 first.", "err"); return null; }
+  return p;
+}
+function commit(p, key, okText) {
+  if (!persist()) return msg($(`[data-msg="${key}"]`), "Storage is full. Export a backup and remove old photos.", "err");
+  msg($(`[data-msg="${key}"]`), okText, "ok");
+  setTimeout(() => { if (slide < 9) goTo(slide + 1); }, 500);
+}
+$$("[data-save]").forEach(b => b.addEventListener("click", () => {
+  const key = b.dataset.save; const p = requirePatient(key); if (!p) return;
+
+  if (key === "history") {
+    p.conditions = $$("#condChecks input:checked").map(c => c.value);
+    p.otherDiseases = $("#h_other").value.trim(); p.medications = $("#h_meds").value.trim();
+    p.allergies = $("#h_allergy").value.trim(); p.surgeries = $("#h_surg").value.trim();
+    p.medNotes = $("#h_notes").value.trim();
+    return commit(p, key, "Medical history saved.");
+  }
+  if (key === "location") {
+    if (!draft.region) return msg($(`[data-msg="${key}"]`), "Select a body region.", "err");
+    p.woundLocation = draft.region; p.woundType = $("#w_type").value.trim(); p.duration = $("#w_duration").value.trim();
+    return commit(p, key, "Wound location saved.");
+  }
+  if (key === "camera") {
+    stopCamera();
+    if (!draft.photos.length) { goTo(5); return; }
+    return commit(p, key, draft.photos.length + " photo(s) ready for the assessment.");
+  }
+  if (key === "assessment") {
+    const a = draft.analysis;
+    if (!a) return msg($(`[data-msg="${key}"]`), "Analyze the photos first.", "err");
+    const rec = {
+      id: "A" + (p.assessments.length + 1), at: new Date().toISOString(),
+      region: p.woundLocation, length: a.length_cm, width: a.width_cm, depth: null,
+      area: aiArea(a), tissue: a.tissue_category || "", warnings: a.warning_signs || [],
+      observations: a.observations || "", confidence: a.measurement_confidence || "",
+      limitations: a.limitations || "", photos: draft.photos.slice(),
+      aiGenerated: true, clinicianReviewed: false, aiManual: ""
+    };
+    p.assessments.push(rec);              // append only; earlier assessments are kept
+    draft.photos = []; draft.analysis = null;
+    return commit(p, key, "Assessment " + rec.id + " saved as a new record.");
+  }
+  if (key === "ai") {
+    const last = p.assessments.slice(-1)[0];
+    if (!last) return msg($(`[data-msg="${key}"]`), "Save a wound assessment on slide 6 first.", "err");
+    last.aiManual = $("#ai_manual").value.trim();
+    return commit(p, key, "Manual assessment saved.");
+  }
+  if (key === "doctor") {
+    p.doctorNotes = $("#doc_notes").value.trim();
+    return commit(p, key, "Doctor notes saved.");
+  }
+}));
+
+/* ---------- Slide 8 tracker ---------- */
+function renderTracker(p) {
+  const el = $("#s7Body");
+  if (!p) return el.innerHTML = needReg();
+  if (!p.assessments.length) return el.innerHTML = `<p class="lead">No assessments yet. Save one on slide 6.</p>`;
+  let prev = null;
+  const rows = p.assessments.map(a => {
+    let change = "—";
+    if (prev != null && a.area != null && prev > 0) change = (((prev - a.area) / prev) * 100).toFixed(1) + "%";
+    prev = a.area;
+    return `<tr><td>${esc(a.id)}</td><td>${esc(fmt(a.at))}</td><td>${a.area == null ? "—" : a.area.toFixed(2)}</td><td>${change}</td><td>${a.photos.length}</td><td>${esc(a.observations || "—")}</td></tr>`;
+  }).join("");
+  el.innerHTML = `<div class="tablewrap" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Date</th><th>Area (cm²)</th><th>Reduction vs previous</th><th>Photos</th><th>Observations</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="lead" style="margin-top:12px">Area reduction alone does not prove healing. Clinical review is required.</p>`;
+}
+
+/* ---------- Slide 10 report ---------- */
+function renderReport(p) {
+  if (!p) return $("#s9Body").innerHTML = needReg();
+  const rows = p.assessments.map(a => `<tr><td>${esc(a.id)}</td><td>${esc(fmt(a.at))}</td><td>${esc(a.region)}</td><td>${a.area == null ? "—" : a.area.toFixed(2)}</td><td>${esc(a.observations || "—")}</td></tr>`).join("");
+  $("#s9Body").innerHTML = `<div class="report">
+    <h3>HEALORA · Patient report</h3>
+    <p><b>${esc(p.id)}</b> · ${esc(p.name)}, ${esc(p.age)} · ${esc(p.phone)}</p>
+    <p><small>Registered ${esc(fmt(p.registeredAt))}</small></p>
+    <p><b>Conditions:</b> ${esc(p.conditions.join(", ") || "None recorded")}</p>
+    <p><b>Medications:</b> ${esc(p.medications || "—")} · <b>Allergies:</b> ${esc(p.allergies || "—")}</p>
+    <p><b>Wound:</b> ${esc(p.woundLocation || "—")} · ${esc(p.woundType || "—")} · ${esc(p.duration || "—")}</p>
+    <table style="width:100%;color:#0b2233;border-collapse:collapse;font-size:.85rem" border="1" cellpadding="6">
+      <thead><tr><th>#</th><th>Date</th><th>Region</th><th>Area (cm²)</th><th>Observations</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5">No assessments recorded.</td></tr>`}</tbody></table>
+    <p style="margin-top:14px"><b>Doctor notes:</b> ${esc(p.doctorNotes || "—")}</p>
+    <p style="margin-top:24px">Clinician signature: ______________________</p>
+    <p><small>Decision support only. A qualified doctor must review this report.</small></p></div>`;
+}
+
+/* ---------- Camera ---------- */
+const video = $("#video"), canvas = $("#canvas");
+function camMsg(text, type) { msg($("#camMsg"), text, type); }
+function setCamUI(live) {
+  $("#camStart").disabled = live; $("#camStop").disabled = !live;
+  $("#camCapture").disabled = !live; $("#camSwitch").disabled = !live;
+  $("#camDevice").disabled = !live;
+  $("#camIdle").classList.toggle("hidden", live);
+  $("#frame").classList.toggle("hidden", !live);
+}
+async function startCamera() {
+  clearMsg($("#camMsg"));
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camMsg("This browser does not support camera access. Use the gallery upload instead.", "err");
+  if (!window.isSecureContext) return camMsg("Camera access requires a secure (HTTPS) connection.", "err");
+  stopCamera();
+  const video_c = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: facing } };
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: video_c, audio: false });
+    video.srcObject = stream; await video.play();
+    $("#still").classList.add("hidden"); video.classList.remove("hidden");
+    setCamUI(true);
+    await loadDevices();
+    camMsg("Camera is live. Position the wound inside the frame, then capture.", "info");
+  } catch (e) {
+    const map = {
+      NotAllowedError: "Camera permission was denied. Allow camera access in your browser settings and try again.",
+      SecurityError: "The browser blocked camera access. Open HEALORA over HTTPS.",
+      NotFoundError: "No camera was found on this device.",
+      OverconstrainedError: "The selected camera is not available. Try another camera.",
+      NotReadableError: "The camera is in use by another app. Close it and try again."
+    };
+    camMsg(map[e.name] || "Could not start the camera: " + e.message, "err");
+    setCamUI(false);
+  }
+}
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; video.srcObject = null;
+  if (pendingShot) { pendingShot = null; }
+  $("#reviewCtl").classList.add("hidden");
+  $("#liveCtl").classList.remove("hidden");
+  $("#still").classList.add("hidden"); video.classList.remove("hidden");
+  setCamUI(false);
+}
+async function loadDevices() {
+  try {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const sel = $("#camDevice");
+    sel.innerHTML = cams.map((c, i) => `<option value="${esc(c.deviceId)}">${esc(c.label || "Camera " + (i + 1))}</option>`).join("");
+    const active = stream && stream.getVideoTracks()[0].getSettings().deviceId;
+    if (active) sel.value = active;
+    sel.disabled = cams.length < 2;
+  } catch (e) { /* device list is optional */ }
+}
+$("#camStart").onclick = () => { deviceId = ""; startCamera(); };
+$("#camStop").onclick = () => stopCamera();
+$("#camSwitch").onclick = () => { facing = facing === "environment" ? "user" : "environment"; deviceId = ""; startCamera(); };
+$("#camDevice").onchange = e => { deviceId = e.target.value; startCamera(); };
+
+function captureFrame() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return null;
+  const scale = Math.min(1, 1280 / vw);
+  canvas.width = Math.round(vw * scale); canvas.height = Math.round(vh * scale);
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+$("#camCapture").onclick = () => {
+  const data = captureFrame();
+  if (!data) return camMsg("The camera has not produced an image yet. Wait a moment and try again.", "err");
+  pendingShot = data;
+  video.classList.add("hidden");
+  const still = $("#still"); still.src = data; still.classList.remove("hidden");
+  $("#liveCtl").classList.add("hidden"); $("#reviewCtl").classList.remove("hidden");
+  camMsg("Review the photo: keep it or retake.", "info");
+};
+$("#keepPhoto").onclick = () => {
+  if (!pendingShot) return;
+  draft.photos.push({ at: new Date().toISOString(), data: pendingShot });
+  pendingShot = null;
+  $("#reviewCtl").classList.add("hidden"); $("#liveCtl").classList.remove("hidden");
+  $("#still").classList.add("hidden"); video.classList.remove("hidden");
+  renderCameraIntro();
+  camMsg("Photo kept (" + draft.photos.length + " total). Capture another or continue.", "ok");
+};
+$("#retakePhoto").onclick = () => {
+  pendingShot = null;
+  $("#reviewCtl").classList.add("hidden"); $("#liveCtl").classList.remove("hidden");
+  $("#still").classList.add("hidden"); video.classList.remove("hidden");
+  camMsg("Photo discarded. Position the wound and capture again.", "info");
+};
+function downscale(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = rej;
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const s = Math.min(1, 1280 / img.width);
+        canvas.width = Math.round(img.width * s); canvas.height = Math.round(img.height * s);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        res(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+$("#gallery").onchange = async e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith("image/"));
+  for (const f of files) {
+    try { draft.photos.push({ at: new Date().toISOString(), data: await downscale(f) }); }
+    catch (err) { camMsg("One file could not be read: " + f.name, "err"); }
+  }
+  renderCameraIntro();
+  if (files.length) camMsg(files.length + " image(s) added.", "ok");
+  e.target.value = "";
+};
+
+/* ---------- Backup ---------- */
+$("#exportBtn").onclick = () => {
+  const out = $("#backupOut");
+  out.value = JSON.stringify({ app: "HEALORA", exportedAt: new Date().toISOString(), patients: db.patients }, null, 2);
+  out.classList.remove("hidden"); out.select();
+  msg($("#backupMsg"), "Copy the text above into a file named healora-backup.json. Records: " + db.patients.length + ".", "ok");
+};
+$("#importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const inc = JSON.parse(await f.text());
+    if (!inc || !Array.isArray(inc.patients)) throw new Error();
+    const ids = new Set(db.patients.map(p => p.id)), dbIds = new Set(db.patients.map(p => p.dbId));
+    let added = 0, skipped = 0;
+    inc.patients.forEach(p => {
+      if (!p || !p.dbId || !p.id || dbIds.has(p.dbId) || ids.has(p.id)) { skipped++; return; }
+      db.patients.push(p); ids.add(p.id); dbIds.add(p.dbId); added++;
+    });
+    persist(); renderSelect();
+    msg($("#backupMsg"), `Import complete: ${added} added, ${skipped} skipped. Existing records were not changed.`, "ok");
+  } catch (err) { msg($("#backupMsg"), "This file is not a valid HEALORA backup.", "err"); }
+  finally { e.target.value = ""; }
+};
+
+/* ---------- Start ---------- */
+renderSelect();
+goTo(0);
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>
